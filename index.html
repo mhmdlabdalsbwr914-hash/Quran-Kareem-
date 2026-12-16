@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#075b46">
+<title>قرآن كريم</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7f3;font-family:Arial;color:#173b30}
+header{background:#075b46;color:white;text-align:center;padding:25px}
+header h1{margin:0;font-size:30px}
+header p{margin:10px 0 0}
+main{padding:18px;max-width:600px;margin:auto}
+.card{background:white;border-radius:16px;padding:18px;margin:15px 0;box-shadow:0 3px 12px #0001}
+button,select{padding:13px;border:0;border-radius:10px;background:#08785c;color:white;font-size:16px;margin:5px;cursor:pointer}
+input{padding:12px;width:100%;border:1px solid #ddd;border-radius:10px;font-size:16px}
+#surahs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px}
+.surah{background:white;border:1px solid #dce8df;padding:15px;border-radius:12px;text-align:center;color:#075b46}
+#reader{font-size:25px;line-height:2.2;text-align:center}
+footer{text-align:center;padding:20px;color:#777}
+</style>
+</head>
+<body>
+<header>
+<h1>☪ قرآن كريم</h1>
+<p>كتاب الله نور القلوب</p>
+</header>
+<main>
+<div class="card">
+<h3>🔎 البحث عن سورة</h3>
+<input id="search" placeholder="اكتب اسم السورة..." oninput="showSurahs()">
+</div>
+<div class="card">
+<h3>📖 سور القرآن الكريم</h3>
+<div id="surahs">جاري التحميل...</div>
+</div>
+<div class="card">
+<h3 id="surahTitle">القرآن الكريم</h3>
+<div id="reader">اختر سورة لعرض آياتها</div>
+</div>
+<div class="card">
+<h3>🎧 التلاوات</h3>
+<select id="reciter">
+<option value="ar.alafasy">مشاري العفاسي</option>
+<option value="ar.abdurrahmaansudais">عبدالرحمن السديس</option>
+<option value="ar.mahermuaiqly">ماهر المعيقلي</option>
+<option value="ar.minshawi">محمد صديق المنشاوي</option>
+</select>
+<audio id="audio" controls style="width:100%"></audio>
+</div>
+</main>
+<footer>اللهم اجعل القرآن ربيع قلوبنا ❤️</footer>
+<script>
+let data=[];
+async function load(){
+try{
+let r=await fetch('https://api.alquran.cloud/v1/surah');
+let j=await r.json();
+data=j.data;
+showSurahs();
+}catch(e){
+document.getElementById('surahs').innerText='تعذر التحميل. تحقق من الإنترنت.';
+}
+}
+function showSurahs(){
+let q=document.getElementById('search').value;
+document.getElementById('surahs').innerHTML=data.filter(s=>s.name.includes(q)||s.englishName.toLowerCase().includes(q.toLowerCase())).map(s=>`<button class="surah" onclick="openSurah(${s.number})">${s.number}. ${s.name}</button>`).join('');
+}
+async function openSurah(n){
+document.getElementById('reader').innerText='جاري تحميل السورة...';
+let r=await fetch('https://api.alquran.cloud/v1/surah/'+n);
+let j=await r.json();
+let s=j.data;
+document.getElementById('surahTitle').innerText=s.name;
+document.getElementById('reader').innerText=s.ayahs.map(a=>a.text+' ۝').join(' ');
+let reciter=document.getElementById('reciter').value;
+document.getElementById('audio').src='https://cdn.islamic.network/quran/audio-surah/128/'+reciter+'/'+n+'.mp3';
+}
+load();
+</script>
+</body>
+  </html>
